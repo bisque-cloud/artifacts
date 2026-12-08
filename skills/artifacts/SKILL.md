@@ -1,6 +1,6 @@
 ---
 name: artifacts
-description: Publishes a page or a document at a link that never changes — a plan, a report, a dashboard, a checklist, a poll — and updates it at the same link, shares it with named people, or makes it public. Use when asked to make an artifact, publish a page, write something up as a doc people can open or comment on, build a dashboard or a form, share a link to a report, update or republish a page, change who can open it, or read, summarize or answer questions about an Artifact — including when given a bisque.cloud/documents/, /pages/ or /artifacts/ link.
+description: Publishes a page or a document at a link that never changes — a plan, a report, a dashboard, a checklist, a poll — and updates it at the same link, shares it with named people, or makes it public. Use when asked to make an artifact, publish a page, write something up as a doc people can open or comment on, build a dashboard, form, CSV export, UI prototype, or mock, share a link to a report, update or republish a page, change who can open it, or read, summarize or answer questions about an Artifact — including when given a bisque.cloud/documents/, /pages/ or /artifacts/ link.
 ---
 
 # Artifacts
@@ -81,6 +81,25 @@ whole document, never a diff.
 
 **For `markdown`**, send the Markdown source.
 
+**Draw a diagram in a document as a fenced `mermaid` block, never as ASCII
+art.** The reader draws it with Mermaid, in the reading theme's colors, and
+gives the reader Show source and Copy source under it. A block that fails to
+parse shows its source as code, so read your diagram once it is published.
+Keep each one narrow enough for a phone: a top-to-bottom flowchart, short
+labels and `<br/>` to break a long one. A wider one scrolls sideways. Say in
+a sentence beside it what it shows, so the document still reads without the
+drawing; `accTitle` and `accDescr` inside the block label it for screen
+readers.
+
+````markdown
+```mermaid
+flowchart TB
+  accTitle: How a request reaches review
+  accDescr: A request becomes a job, the job opens a pull request, and the pull request is reviewed.
+  request["Request"] --> job["Job"] --> pr["Pull request"] --> review["Review"]
+```
+````
+
 **For `html`**, send a complete page. It runs in a sandboxed frame:
 
 - Styles, scripts and images are inline. The only things it may load are
@@ -118,6 +137,66 @@ who can open the page sees the tally:
 `write` takes the last three. Without rules, everyone who can open the page
 reads, and contributors and the owner write.
 
+**A page that hands the reader a file it made** — a CSV of the table on
+screen, a PNG of a chart, a JSON export — declares
+`capabilities: ["downloads"]` and calls
+`window.bisque.downloads.save({ filename, type, data })` from the reader's
+click:
+
+```js
+button.addEventListener("click", async () => {
+  try {
+    await window.bisque.downloads.save({
+      filename: "orders.csv",
+      type: "text/csv",
+      data: csvText,
+    });
+  } catch (error) {
+    status.textContent = "Couldn't save the file: " + error.message;
+  }
+});
+```
+
+- `type` is one of `text/plain`, `text/csv`, `text/tab-separated-values`,
+  `text/markdown`, `application/json`, `image/png`, `image/jpeg`,
+  `image/gif` or `image/webp`, and `filename` ends in a matching extension
+  (`.csv` for `text/csv`). HTML, SVG and scripts are refused.
+- `data` is a string, saved as UTF-8, or a `Blob`, `ArrayBuffer` or typed
+  array, at most 5 MiB.
+- The file is saved only while the reader's click or key press is still
+  live, so call `save` in the handler itself, not after a long wait. A late
+  call rejects with `USER_GESTURE_REQUIRED`.
+- Every failure rejects with an `Error` carrying a `code`:
+  `CAPABILITY_NOT_GRANTED` when the version did not declare `downloads` or
+  the reader is not signed in, `CAPABILITY_UNAVAILABLE` or
+  `METHOD_NOT_ALLOWED` where this viewer cannot save files. Show the message
+  rather than failing silently.
+- The frame cannot download on its own: an `<a download>` inside the page
+  does nothing.
+
+### UI prototypes and mocks
+
+Make it immediately clear what would ship and what exists only to explain or
+test the proposal:
+
+- Put the proposed production UI inside a clearly bounded region labelled
+  **Product preview**. Show the intended layout, controls, and customer-facing
+  copy faithfully, including help text and errors that belong in production.
+- Keep rationale, reviewer instructions, simulation disclaimers, and state or
+  test controls outside that boundary, visibly labelled **Prototype-only**.
+  Use a separate panel or section, not product-styled banners or tooltips.
+- In that prototype-only area, say what is real, simulated, or missing. Keep
+  those disclosures visible without opening a tooltip or reading the handoff;
+  a faithful preview must not imply that simulated behavior is implemented.
+- A test control changes the preview's state; it does not become part of the
+  proposed product. For example, put **Simulate connection loss** outside the
+  preview, and show the proposed connection error and **Retry** action inside.
+
+Before sharing, inspect each demonstrated state on phone and desktop. Can a
+viewer tell, without your explanation, which words and controls would ship?
+If you hide the prototype-only area, the preview must still read as the
+proposed product, with no author commentary or test controls mixed into it.
+
 ## 3. Publish
 
 ```json
@@ -146,6 +225,13 @@ An Artifact is private to its owner unless the request says otherwise. When
 the user names an audience in the same breath ("…and share it with the
 platform team"), pass `audience` and `share_with` on `create_artifact`
 rather than making a second call.
+
+`metadata` labels the Artifact. A design or plan the reader has to decide on
+carries `"status": "proposal"`; a result, report or research write-up carries
+none. Credit what made it with `made_by`, `model` (the exact model id) and,
+for narration you made, `voice`; readers see these as the page's credits.
+`update_artifact` merges `metadata` into what is stored, so a later status
+keeps the credits, and a key set to `null` is removed.
 
 ## 4. Update it at the same link
 
@@ -186,6 +272,21 @@ Artifact come from the `artifact-comments` skill.
 
 Find one you made earlier with `list_artifacts` (`scope`: `owned`, `shared`,
 or `all`).
+
+**Who opened it.** `read_artifact_analytics` answers "who has read the
+policy?" for an Artifact you own, edit or published: its views, how many
+people opened it, and which Version each last opened. On a company Artifact it
+also names every member who can open it. A reader list carries email
+addresses, so answer the question asked rather than pasting the list.
+
+**What a page collected.** `read_artifact_results` returns the answers a
+page gathered: a survey's responses, one per person with the questions, or
+the page's data documents with who wrote each. Only the owner, or an admin of
+the company that owns it, may read them. Use it to summarize a survey, count
+sign-ups or say who has not answered, and report what the user asked rather
+than the raw rows, which carry names and email addresses. When it returns
+`truncated: true` there were more answers than one read holds, so say a count
+is at least that number rather than exact.
 
 ## 6. Share it
 
@@ -246,7 +347,8 @@ starts it with frames, stickies, boxes and arrows. `read_board` reads it as
 structure, frames, shapes and what each arrow connects, so read it before you
 change it or answer a comment about it. `edit_board` adds, moves, restyles or
 removes the shapes you drew, keyed by ids you choose; shapes people drew are
-theirs, read but never changed.
+theirs, read but never changed. To draw a board people can read, and to check
+it before you hand it over, use the `whiteboard` skill.
 
 ## 9. Pin
 

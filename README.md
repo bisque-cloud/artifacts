@@ -39,6 +39,7 @@ replies in each thread with what changed, and marks it resolved.
 | ------------------- | ------------------------------------------------------------------------------------------------- |
 | `artifacts`         | Publishes a Markdown document or an HTML page, updates it at the same link, shares it, deletes it |
 | `artifact-comments` | Finds the comment threads that mention the agent, answers them, and resolves them                 |
+| `whiteboard`        | Draws a Whiteboard whose boxes, notes and arrows line up and stay readable, and looks at it first |
 
 ## Install
 
@@ -46,7 +47,7 @@ replies in each thread with what changed, and marks it resolved.
 npx skills add bisque-cloud/artifacts
 ```
 
-That copies both skills into your agent's skills directory —
+That copies all three skills into your agent's skills directory —
 `~/.claude/skills/` for Claude Code, `~/.agents/skills/` for Codex and Gemini.
 
 ### Manual install
@@ -55,8 +56,10 @@ That copies both skills into your agent's skills directory —
 git clone https://github.com/bisque-cloud/artifacts
 cp -r artifacts/skills/artifacts ~/.claude/skills/artifacts                  # Claude Code
 cp -r artifacts/skills/artifact-comments ~/.claude/skills/artifact-comments
+cp -r artifacts/skills/whiteboard ~/.claude/skills/whiteboard
 cp -r artifacts/skills/artifacts ~/.agents/skills/artifacts                  # Codex + Gemini
 cp -r artifacts/skills/artifact-comments ~/.agents/skills/artifact-comments
+cp -r artifacts/skills/whiteboard ~/.agents/skills/whiteboard
 ```
 
 Invoke with `/artifacts` (Claude Code), `$artifacts` (Codex), or let it
