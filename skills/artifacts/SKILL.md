@@ -137,6 +137,67 @@ who can open the page sees the tally:
 `write` takes the last three. Without rules, everyone who can open the page
 reads, and contributors and the owner write.
 
+**A page that shows the viewer's own data** — their YouTube channel's views,
+their Search Console clicks — calls their connected integrations with
+`window.bisque.tools.call(name, args)`. The tool runs as whoever is viewing,
+with the account they connected at bisque.tools, never as you. The page never
+sees a credential, only the tool's result. Each viewer allows each
+integration once per page, and can revoke it from the page's menu.
+
+Declare every tool the page calls in `tools` on `create_artifact` (and on
+`update_artifact` when the list changes). A call to a tool that is not listed
+is refused, and the viewer's permission prompt lists the declared tools, so
+name each one with the access it needs: `read`, or `write` for a tool that
+changes their data.
+
+```json
+"tools": [
+  { "name": "youtube_channels_list", "access": "read" },
+  { "name": "youtube_videos_list", "access": "read" }
+]
+```
+
+`args` are the tool's own arguments. A viewer with more than one account on
+an integration is listed by `window.bisque.tools.accounts(name)`, each
+`{id, displayName, isDefault}`; pass `accountId` in `args` to pick one.
+
+A call rejects with an `Error` whose `code` says why. Give every section that
+calls a tool a way to fail, because most viewers will not have every
+integration connected. `bisque.tools.fallback(element, error, retry)`
+replaces the section with the standard notice that names the integration:
+
+- **`NOT_CONNECTED`**, the viewer has not connected it: a link to connect it,
+  and Try again, which calls `retry` (shown only when you pass one).
+- **`NOT_ALLOWED`**, the viewer did not allow it here: a link to manage it,
+  and a line saying to open the page again to allow it. The page cannot ask
+  again, so there is no Try again.
+
+It returns `false` for any other error, so handle the rest yourself:
+
+```js
+const section = document.querySelector("#channel");
+async function showChannel() {
+  try {
+    const { items } = await bisque.tools.call("youtube_channels_list", {
+      part: "statistics",
+      mine: true,
+    });
+    section.textContent = `${items[0].statistics.viewCount} views`;
+  } catch (error) {
+    if (!bisque.tools.fallback(section, error, showChannel)) {
+      section.textContent = "Your channel didn't load.";
+    }
+  }
+}
+showChannel();
+```
+
+The other codes: `CAPABILITY_UNAVAILABLE` (the viewer is signed out, or
+integrations are not available to them), `TOOL_NOT_DECLARED`,
+`UNKNOWN_TOOL`, `INVALID_PARAMS`, `TOOL_DENIED` and `TOOL_FAILED`. A page
+built on someone's own data shows them nothing until they connect it, so
+say in the page what it needs.
+
 **A page that hands the reader a file it made** — a CSV of the table on
 screen, a PNG of a chart, a JSON export — declares
 `capabilities: ["downloads"]` and calls
@@ -191,6 +252,16 @@ test the proposal:
 - A test control changes the preview's state; it does not become part of the
   proposed product. For example, put **Simulate connection loss** outside the
   preview, and show the proposed connection error and **Retry** action inside.
+
+When a design proposal Artifact shows a linear flow, show its screens in
+step order as one linear sequence, left to right or top to bottom. Preserve
+that order when the layout reflows between desktop and phone. Number and
+name the steps so the order is clear without clicking through the prototype.
+Do not scatter the screens across an unordered grid or hide the sequence
+behind reviewer-only tabs. Keep review step labels and
+navigation outside **Product preview**, in the **Prototype-only** area;
+include them inside the preview only if they belong in the proposed product.
+(Set 2026-12-11.)
 
 Before sharing, inspect each demonstrated state on phone and desktop. Can a
 viewer tell, without your explanation, which words and controls would ship?
