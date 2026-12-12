@@ -142,7 +142,9 @@ their Search Console clicks — calls their connected integrations with
 `window.bisque.tools.call(name, args)`. The tool runs as whoever is viewing,
 with the account they connected at bisque.tools, never as you. The page never
 sees a credential, only the tool's result. Each viewer allows each
-integration once per page, and can revoke it from the page's menu.
+integration once per page, and can revoke it from the page's menu. A revoke
+reaches every copy of the page they have open, on any device: its next call
+fails with `NOT_ALLOWED`.
 
 Declare every tool the page calls in `tools` on `create_artifact` (and on
 `update_artifact` when the list changes). A call to a tool that is not listed
