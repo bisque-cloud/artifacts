@@ -100,6 +100,19 @@ flowchart TB
 ```
 ````
 
+**Mark a status, warning or caveat a skimming reader must not miss as a
+callout, in GitHub's alert syntax.** The reader draws it as a labelled box,
+and the same Markdown renders the same way on GitHub and in Obsidian. Put the
+type alone on the first line: `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`,
+`[!WARNING]` or `[!CAUTION]`. Use one or two in a document at most, never two
+in a row, and keep plain `>` quotation blocks for words someone else said.
+Every box you add makes the others easier to skip.
+
+```markdown
+> [!WARNING]
+> This section describes the old export. The new one is in Rollout below.
+```
+
 **For `html`**, send a complete page. It runs in a sandboxed frame:
 
 - Styles, scripts and images are inline. The only things it may load are
