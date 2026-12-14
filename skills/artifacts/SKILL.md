@@ -365,6 +365,13 @@ people opened it, and which Version each last opened. On a company Artifact it
 also names every member who can open it. A reader list carries email
 addresses, so answer the question asked rather than pasting the list.
 
+**What changed.** `read_artifact_changes` answers "what changed since I
+last read it?" for a document: each changed place with the heading above it,
+removed words as `[-…-]` and added words as `{+…+}`. Reading it does not mark
+the document read. Earlier wording comes only to someone who may open earlier
+versions (the owner or an editor); pass `from` and `to` Version ids to compare
+any two.
+
 **What a page collected.** `read_artifact_results` returns the answers a
 page gathered: a survey's responses, one per person with the questions, or
 the page's data documents with who wrote each. Only the owner, or an admin of
