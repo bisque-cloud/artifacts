@@ -113,6 +113,38 @@ Every box you add makes the others easier to skip.
 > This section describes the old export. The new one is in Rollout below.
 ```
 
+**Keep a document to a writing budget.** Open with one callout that holds
+the answer. Keep each paragraph to 60 words and three sentences, give each
+bullet one idea, put a heading at least every 150 words, and use a table for
+any comparison of three or more things. Readers skim on a phone, and long
+paragraphs are what make a document look plain.
+
+**Lay it out with Markdown the reader draws.** A numbered list whose every
+item opens in bold draws as steps, and a bullet list whose every item opens
+in bold draws as term rows, the bold on its own line. Side-by-side cards are
+a `:::columns` block, where each `###` heading starts a card; they stack on
+a phone. Leave a blank line before and after each fence, and on GitHub the
+content still reads.
+
+```markdown
+1. **Record**
+   One voice note: what is in the fridge, how much time.
+2. **Suggest**
+   Two or three dinner ideas, not a list of fifty.
+
+:::columns
+
+### Strengths
+
+- A daily, emotional problem
+
+### Risks
+
+- Pantry logging dies from friction
+
+:::
+```
+
 **For `html`**, send a complete page. It runs in a sandboxed frame:
 
 - Styles, scripts and images are inline. The only things it may load are
@@ -258,12 +290,11 @@ test the proposal:
 - Put the proposed production UI inside a clearly bounded region labelled
   **Product preview**. Show the intended layout, controls, and customer-facing
   copy faithfully, including help text and errors that belong in production.
-- Keep rationale, reviewer instructions, simulation disclaimers, and state or
-  test controls outside that boundary, visibly labelled **Prototype-only**.
-  Use a separate panel or section, not product-styled banners or tooltips.
-- In that prototype-only area, say what is real, simulated, or missing. Keep
-  those disclosures visible without opening a tooltip or reading the handoff;
-  a faithful preview must not imply that simulated behavior is implemented.
+- Keep rationale, reviewer instructions, and state or test controls outside
+  that boundary, visibly labelled **Prototype-only**. Use a separate panel or
+  section, not product-styled banners or tooltips.
+- That area holds the controls and the steps. Name a simulated part only
+  where a reader could think it acts for real.
 - A test control changes the preview's state; it does not become part of the
   proposed product. For example, put **Simulate connection loss** outside the
   preview, and show the proposed connection error and **Retry** action inside.
@@ -449,6 +480,12 @@ it before you hand it over, use the `whiteboard` skill.
 library, the same as the Pin button there; `unpin_artifact` takes it off. Pin
 when the user asks to keep something where they can find it. A pin is theirs
 alone: it shares nothing and changes nothing about the Artifact.
+
+`set_artifact_project` puts an Artifact, or a presentation by its Artifact
+id, in a project of the user's Factory, moves it, or takes it out with
+`project: null`, the same as the Project menu in the library. Name the
+project as `fac_…~slug`. It changes who can find it in that project, never
+who owns it or who can open it.
 
 ## Rules
 
