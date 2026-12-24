@@ -145,6 +145,37 @@ content still reads.
 :::
 ```
 
+**Write pros and cons as ➕ and ➖ lines.** Wherever you weigh an option,
+such as alternatives considered, a competitor's strengths or goals and
+non-goals, open each bullet with ➕ for an advantage or ➖ for a drawback,
+one point per line, and use ✅ and ❌ for a plain yes-and-no list such as
+goals met. The reader draws a green plus or red minus in place of the
+bullet, and GitHub, Slack and email show the signs as written. A plain `+`
+or `-` after the bullet starts a nested list, so use the signs. In a
+comparison table, open each answer with Yes, No, Partly or Unclear, and the
+reader colors it.
+
+```markdown
+**Fold the types into the ⋯ menu.**
+
+- ➕ No new button in the top bar.
+- ➖ The filter people change most hides behind a menu.
+```
+
+**Chart a run of numbers.** Five or more numbers across time or items get
+an `xychart-beta` chart above their table, which stays for the exact
+values. The reader draws it in the reading theme's colors.
+
+````markdown
+```mermaid
+xychart-beta
+  title "Views a day"
+  x-axis ["Sep", "Oct", "Nov", "Dec"]
+  y-axis "Views a day" 0 --> 3500
+  bar [781, 3396, 849, 376]
+```
+````
+
 **For `html`**, send a complete page. It runs in a sandboxed frame:
 
 - Styles, scripts and images are inline. The only things it may load are
