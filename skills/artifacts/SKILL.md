@@ -284,6 +284,11 @@ button.addEventListener("click", async () => {
 
 ### UI prototypes and mocks
 
+A mock of a change to an existing product follows the installed mock skill
+instead: the product fills the page, the review controls sit outside it, and
+its manifest says what approving it covers. The rest of this section is for
+other prototypes.
+
 Make it immediately clear what would ship and what exists only to explain or
 test the proposal:
 
