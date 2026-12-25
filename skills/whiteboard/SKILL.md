@@ -38,12 +38,30 @@ unknown field is refused:
 There is **no** field for the font, font size, text alignment, padding,
 stroke style or roughness. Those come from the editor's defaults:
 
-- Text is a plain sans-serif (Helvetica, or the system's sans) at 20px, set
-  by the board, not by you.
+- Text is Inter at 20px, set by the board, not by you. A box's name and a
+  one-line heading are bold; the words on a sticky are regular.
 - Every label, on a `rect`, `ellipse` or `sticky`, is centred across and
-  down its shape.
+  down its shape. A name with details under it (section 3) starts at the
+  left edge instead, on a `rect` or a `sticky`.
 - A label on a `rect` or `sticky` sits 16px inside its shape's edge.
-- Lines are clean, not hand-drawn.
+- Lines are clean, not hand-drawn, corners are rounded and arrowheads are
+  solid. An edge stays at least 1.5px wide on screen however far out someone
+  zooms.
+
+You send a color's name, and the board draws it one way on a light board and
+another on a dark one, so a color means the same thing on both:
+
+| Shape             | On a light board                            | On a dark board                                  |
+| ----------------- | ------------------------------------------- | ------------------------------------------------ |
+| `rect`, `ellipse` | A white card with an edge in the color      | A dark gray card with an edge in the color       |
+| `sticky`          | A pale tint of the color, with a thin edge  | A dark gray card with a bright edge in the color |
+| `frame`           | A quiet gray panel, whatever `color` it has | A quiet dark panel, whatever `color` it has      |
+| `arrow`, `pen`    | The color                                   | A brighter version of the color                  |
+| `text`            | The color, except orange and yellow: ink    | A light version of the color                     |
+
+An `ink` or `gray` sticky is plain gray with no edge. Words in a box, an
+ellipse or a sticky are ink whatever color the shape has, and gray in a `gray`
+box or ellipse. Pictures, prints and previews of a board use the light colors.
 
 Do not write prose or ids that pretend otherwise, and do not try to fake a
 missing setting with extra shapes (a second text shape on top of a box to
@@ -71,8 +89,8 @@ that is too narrow comes out tall and thin, and a word longer than the line
 breaks in the middle ("Authen / tication" in a 100px box). Measured at the board's
 20px:
 
-- An average character is 9 to 10px wide ("Payment" is 79px, "Order
-  confirmed" 144px), and a wide one like W is 19px; budget **12px**.
+- An average character is 10 to 12px wide ("Payment" is 85px in bold, "Order
+  confirmed" 160px), and a wide one like W is 20px; budget **12px**.
 - One line is **23px** tall.
 
 So for a label, with the 32px of padding and a little room to spare:
@@ -83,8 +101,23 @@ w ≥ 12 × (characters in the longest single word) + 40
 h ≥ 23 × (number of lines) + 40
 ```
 
-Keep box labels short: a name or a few words, two lines at most. Put a
-sentence on a `sticky`, which is meant for it, and give the sticky room: a
+Keep box labels short: a name or a few words, two lines at most. When a box
+needs more, write its name, a blank line, then the details: the name is drawn
+bold and the details in smaller gray words under it, both from the left edge.
+Count the blank line when you work out `h`:
+
+```json
+{
+  "type": "rect",
+  "x": 40,
+  "y": 80,
+  "w": 320,
+  "h": 140,
+  "text": "Job queue\n\nHolds each job until a worker is free"
+}
+```
+
+Put a sentence on a `sticky`, which is meant for it, and give the sticky room: a
 260×160 sticky holds one sentence of about 55 characters on three lines. An ellipse has much less room for text than
 its box suggests; use a `rect` unless the shape means something.
 
@@ -105,7 +138,9 @@ it, shorten the words, or both, and move what sits below it.
   with 40px between its edge and the shapes in it. Pass `frame` on each shape
   that belongs to it.
 - Use color to mean something (one color for the risky step, gray for what is
-  out of scope), not to decorate. Most of the board is `ink`.
+  out of scope), not to decorate. Most of the board is `ink`. On a dark board
+  a sticky's color is its edge alone, so say in a word what the color means
+  the first time you use it.
 - Read order is position: `read_board`'s outline lists a frame's shapes top
   to bottom, then left to right, so a board laid out in reading order also
   reads well as text.
@@ -175,11 +210,14 @@ its end is dropped on a box: it follows when either shape is dragged, and
 sticky or text on the board, a person's included; attaching to their shape
 changes nothing else about it.
 
-An attached end is placed by the editor, not by you: on the line between the
-two shapes' centres, 8px outside the shape's outline. `x`, `y`, `w` and `h`
-are still required, and they are where an end goes that has no `from` or
-`to`, or whose shape is gone. So draw each arrow from the middle of one
-shape's edge to the middle of the facing edge of the next anyway:
+An arrow with both ends attached is drawn by the editor, not by you: it leaves
+and enters by the sides that suit the two shapes, turns at right angles, goes
+round the other shapes, spreads out from arrows that share a side, and leaves
+a gap in the line for its label. When someone drags a shape, its arrows pick
+new sides. `x`, `y`, `w` and `h` are still required, and they are where an end
+goes that has no `from` or `to`, or whose shape is gone. So draw each arrow
+from the middle of one shape's edge to the middle of the facing edge of the
+next anyway:
 
 ```text
 From A's right edge to B's left edge (B to the right of A):
@@ -188,8 +226,8 @@ From A's right edge to B's left edge (B to the right of A):
 ```
 
 Top to bottom works the same way, from the middle of A's bottom edge to the
-middle of B's top edge. Because attached ends run centre to centre, line
-joined shapes up on a row or a column, and the arrows come out straight.
+middle of B's top edge. Line joined shapes up on a row or a column where you
+can, and the arrows come out straight, with no turns.
 
 Then:
 
@@ -202,6 +240,8 @@ Then:
   when both are set does the whole arrow follow both shapes. An end you
   attached that comes back `null` was let go by a person; that is their
   edit, and it stays let go when the board is reopened.
+- An arrow a person has bent keeps the path they gave it, until you re-send
+  it changed (section 7).
 - An arrow you drew with neither field stays where you put it when someone
   drags a box. When you move a shape, re-send those loose arrows that touch
   it in the same `edit_board` call. Attached arrows follow on their own.
@@ -321,9 +361,11 @@ them `pending`. So:
    - Does any text run outside its shape, or break in the middle of a word?
      Widen that shape or shorten its words, and move what sits below it.
    - Do the rows and columns line up, with even gaps?
-   - Does every arrow start and end on the shapes it joins?
+   - Does every arrow start and end on the shapes it joins, and is there room
+     between the shapes for its turns and its label?
    - Is there loose text that should have been a shape's label?
    - Is it readable at 100%, not only when zoomed in?
+   - Does it still read in the other theme, light or dark?
 3. **Drag one box that has arrows** a short way. Drag a shape you drew,
    never a person's. Just before the drag, `read_board` and note that
    shape's `x` and `y` as they are now, which may differ from what you sent
